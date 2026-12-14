@@ -55,7 +55,9 @@ jobs:
           # Audit every shipped extra; filter out local/editable packages (lines starting with . or #)
           uv export --locked --all-extras --no-extra dev --no-dev --no-editable --no-hashes --format requirements-txt 2>/dev/null | grep -E "^[a-zA-Z]" > requirements-audit.txt
           # --disable-pip and --no-deps avoid venv creation issues with uv-installed Python
-          uv run python -m pip_audit -r requirements-audit.txt --strict --desc on --progress-spinner off --disable-pip --no-deps
+          # orjson (via langsmith/langgraph-sdk) has no fixed release as of 2026-12-14; drop these ignores once one ships
+          uv run python -m pip_audit -r requirements-audit.txt --strict --desc on --progress-spinner off --disable-pip --no-deps \
+            --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
 
   # bun audit checks the entire monorepo lockfile
   audit-js-packages:
